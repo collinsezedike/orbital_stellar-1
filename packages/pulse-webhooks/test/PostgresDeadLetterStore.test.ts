@@ -317,6 +317,22 @@ describe("PostgresDeadLetterStore", () => {
     expect(queries[0]?.values).toEqual([1, 5000]); // clamped
   });
 
+  it("NaN limit falls back to 100", async () => {
+    const queries: QueryCall[] = [];
+    const pg = mockPg(queries, {
+      rows: [],
+    });
+
+    const store = new PostgresDeadLetterStore(pg);
+
+    await store.list({
+      url: "https://example.com/webhooks",
+      limit: NaN,
+    });
+
+    expect(queries[0]?.values).toEqual([100, 0]); // limit falls back to 100
+  });
+
   it("clamps negative offset to 0", async () => {
     const queries: QueryCall[] = [];
     const pg = mockPg(queries, {
