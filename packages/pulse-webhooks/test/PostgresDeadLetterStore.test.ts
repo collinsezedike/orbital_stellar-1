@@ -186,7 +186,15 @@ describe("PostgresDeadLetterStore", () => {
   it("markReplayed with default clock resolves", async () => {
     const queries: QueryCall[] = [];
     const pg = mockPg(queries, {
-      rows: [],
+      rows: [{
+        id: "42",
+        url: "https://example.com/webhooks",
+        error: "HTTP 500",
+        attempts: 3,
+        event: JSON.stringify(event),
+        failed_at: new Date("2026-04-26T12:00:00.000Z"),
+        replayed_at: new Date("2026-04-26T12:00:00.000Z"),
+      }],
     });
 
     const store = new PostgresDeadLetterStore(pg);
@@ -199,7 +207,15 @@ describe("PostgresDeadLetterStore", () => {
   it("markReplayed with explicit string replayedAt", async () => {
     const queries: QueryCall[] = [];
     const pg = mockPg(queries, {
-      rows: [],
+      rows: [{
+        id: "42",
+        url: "https://example.com/webhooks",
+        error: "HTTP 500",
+        attempts: 3,
+        event: JSON.stringify(event),
+        failed_at: new Date("2026-04-26T12:00:00.000Z"),
+        replayed_at: "2026-04-26T12:00:00.000Z",
+      }],
     });
 
     const store = new PostgresDeadLetterStore(pg);
@@ -314,7 +330,7 @@ describe("PostgresDeadLetterStore", () => {
       offset: 5000,
     });
 
-    expect(queries[0]?.values).toEqual([1, 5000]); // clamped
+    expect(queries[0]?.values).toEqual(["https://example.com/webhooks", 1, 5000]); // clamped
   });
 
   it("NaN limit falls back to 100", async () => {
@@ -330,7 +346,7 @@ describe("PostgresDeadLetterStore", () => {
       limit: NaN,
     });
 
-    expect(queries[0]?.values).toEqual([100, 0]); // limit falls back to 100
+    expect(queries[0]?.values).toEqual(["https://example.com/webhooks", 100, 0]); // limit falls back to 100
   });
 
   it("clamps negative offset to 0", async () => {
@@ -347,7 +363,7 @@ describe("PostgresDeadLetterStore", () => {
       offset: -5,
     });
 
-    expect(queries[0]?.values).toEqual([25, 0]);
+    expect(queries[0]?.values).toEqual(["https://example.com/webhooks", 25, 0]);
   });
 
   it("quotes schema-qualified table name", async () => {
