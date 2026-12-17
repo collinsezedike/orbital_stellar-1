@@ -174,7 +174,11 @@ describe("EventEngine - semantic taxonomy wiring (#909)", () => {
       title: "Test networked deposit",
       description: "A contract-scoped entry scoped to testnet.",
       match: {
-        topics: [{ kind: "symbol", symbol: "transfer" }],
+        topics: [
+          { kind: "symbol", symbol: "transfer" },
+          { kind: "any", type: "address" },
+          { kind: "any", type: "address" },
+        ],
       },
       scope: { kind: "contract", contractIds: [SAC], networks: ["testnet"] },
       provenance: {
@@ -198,7 +202,11 @@ describe("EventEngine - semantic taxonomy wiring (#909)", () => {
       title: "Test networked deposit",
       description: "A contract-scoped entry scoped to mainnet.",
       match: {
-        topics: [{ kind: "symbol", symbol: "transfer" }],
+        topics: [
+          { kind: "symbol", symbol: "transfer" },
+          { kind: "any", type: "address" },
+          { kind: "any", type: "address" },
+        ],
       },
       scope: { kind: "contract", contractIds: [SAC], networks: ["mainnet"] },
       provenance: {
@@ -221,7 +229,11 @@ describe("EventEngine - semantic taxonomy wiring (#909)", () => {
       title: "Test unscoped deposit",
       description: "A contract-scoped entry with no network restriction.",
       match: {
-        topics: [{ kind: "symbol", symbol: "transfer" }],
+        topics: [
+          { kind: "symbol", symbol: "transfer" },
+          { kind: "any", type: "address" },
+          { kind: "any", type: "address" },
+        ],
       },
       scope: { kind: "contract", contractIds: [SAC] },
       provenance: {
