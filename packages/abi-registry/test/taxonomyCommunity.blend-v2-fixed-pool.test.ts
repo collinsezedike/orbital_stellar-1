@@ -7,7 +7,7 @@ const POOL_ID = "CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD";
 
 const ENTRIES: ReadonlyArray<TaxonomyEntry> = [
   {
-    id: "loan.supply",
+    id: "blend-v2-supply",
     version: "1.0.0",
     name: "loan.supply",
     title: "Blend v2 supply",
@@ -33,7 +33,7 @@ const ENTRIES: ReadonlyArray<TaxonomyEntry> = [
     },
   },
   {
-    id: "loan.withdraw",
+    id: "blend-v2-withdraw",
     version: "1.0.0",
     name: "blend-v2-withdraw",
     title: "Blend v2 withdraw",
@@ -59,7 +59,7 @@ const ENTRIES: ReadonlyArray<TaxonomyEntry> = [
     },
   },
   {
-    id: "loan.supply_collateral",
+    id: "blend-v2-supply-collateral",
     version: "1.0.0",
     name: "blend-v2-supply-collateral",
     title: "Blend v2 supply collateral",
@@ -85,7 +85,7 @@ const ENTRIES: ReadonlyArray<TaxonomyEntry> = [
     },
   },
   {
-    id: "loan.withdraw_collateral",
+    id: "blend-v2-withdraw-collateral",
     version: "1.0.0",
     name: "blend-v2-withdraw-collateral",
     title: "Blend v2 withdraw collateral",
@@ -111,7 +111,7 @@ const ENTRIES: ReadonlyArray<TaxonomyEntry> = [
     },
   },
   {
-    id: "loan.repay",
+    id: "blend-v2-repay",
     version: "1.0.0",
     name: "blend-v2-repay",
     title: "Blend v2 repay",

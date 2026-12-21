@@ -1,6 +1,6 @@
 [
   {
-    "id": "loan.supply",
+    "id": "blend-v2-supply",
     "version": "1.0.0",
     "name": "loan.supply",
     "title": "Blend v2 supply",
@@ -33,7 +33,7 @@
     }
   },
   {
-    "id": "loan.withdraw",
+    "id": "blend-v2-withdraw",
     "version": "1.0.0",
     "name": "loan.withdraw",
     "title": "Blend v2 withdraw",
@@ -66,7 +66,7 @@
     }
   },
   {
-    "id": "loan.supply_collateral",
+    "id": "blend-v2-supply-collateral",
     "version": "1.0.0",
     "name": "loan.supply_collateral",
     "title": "Blend v2 supply collateral",
@@ -104,7 +104,7 @@
     }
   },
   {
-    "id": "loan.withdraw_collateral",
+    "id": "blend-v2-withdraw-collateral",
     "version": "1.0.0",
     "name": "loan.withdraw_collateral",
     "title": "Blend v2 withdraw collateral",
@@ -142,7 +142,7 @@
     }
   },
   {
-    "id": "loan.repay",
+    "id": "blend-v2-repay",
     "version": "1.0.0",
     "name": "loan.repay",
     "title": "Blend v2 repay",
@@ -175,7 +175,7 @@
     }
   },
   {
-    "id": "loan.borrow",
+    "id": "blend-v2-borrow",
     "version": "1.0.0",
     "name": "loan.borrow",
     "title": "Blend v2 borrow",
