@@ -1,8 +1,8 @@
 [
   {
-    "id": "blend-v2-supply",
+    "id": "loan.supply",
     "version": "1.0.0",
-    "name": "blend-v2-supply",
+    "name": "loan.supply",
     "title": "Blend v2 supply",
     "description": "Supply deposits for the Blend v2 Fixed pool. Two amounts live in the data vec.",
     "match": {
@@ -18,7 +18,10 @@
       "asset": { "from": "topic", "index": 1, "type": "address", "doc": "Asset token address" },
       "account": { "from": "topic", "index": 2, "type": "address", "doc": "Account address" }
     },
-    "scope": { "kind": "contract", "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"] },
+    "scope": {
+      "kind": "contract",
+      "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"]
+    },
     "provenance": {
       "submittedBy": "@determined-001",
       "submittedAt": "2026-12-17T00:00:00Z",
@@ -30,9 +33,9 @@
     }
   },
   {
-    "id": "blend-v2-withdraw",
+    "id": "loan.withdraw",
     "version": "1.0.0",
-    "name": "blend-v2-withdraw",
+    "name": "loan.withdraw",
     "title": "Blend v2 withdraw",
     "description": "Supply withdrawals for the Blend v2 Fixed pool. Two amounts live in the data vec.",
     "match": {
@@ -48,7 +51,10 @@
       "asset": { "from": "topic", "index": 1, "type": "address", "doc": "Asset token address" },
       "account": { "from": "topic", "index": 2, "type": "address", "doc": "Account address" }
     },
-    "scope": { "kind": "contract", "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"] },
+    "scope": {
+      "kind": "contract",
+      "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"]
+    },
     "provenance": {
       "submittedBy": "@determined-001",
       "submittedAt": "2026-12-17T00:00:00Z",
@@ -60,9 +66,9 @@
     }
   },
   {
-    "id": "blend-v2-supply-collateral",
+    "id": "loan.supply_collateral",
     "version": "1.0.0",
-    "name": "blend-v2-supply-collateral",
+    "name": "loan.supply_collateral",
     "title": "Blend v2 supply collateral",
     "description": "Collateral supply deposits for the Blend v2 Fixed pool. Two amounts live in the data vec.",
     "match": {
@@ -75,10 +81,18 @@
       "trailingTopics": "forbidden"
     },
     "parameters": {
-      "asset": { "from": "topic", "index": 1, "type": "address", "doc": "Collateral asset token address" },
+      "asset": {
+        "from": "topic",
+        "index": 1,
+        "type": "address",
+        "doc": "Collateral asset token address"
+      },
       "account": { "from": "topic", "index": 2, "type": "address", "doc": "Account address" }
     },
-    "scope": { "kind": "contract", "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"] },
+    "scope": {
+      "kind": "contract",
+      "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"]
+    },
     "provenance": {
       "submittedBy": "@determined-001",
       "submittedAt": "2026-12-17T00:00:00Z",
@@ -90,9 +104,9 @@
     }
   },
   {
-    "id": "blend-v2-withdraw-collateral",
+    "id": "loan.withdraw_collateral",
     "version": "1.0.0",
-    "name": "blend-v2-withdraw-collateral",
+    "name": "loan.withdraw_collateral",
     "title": "Blend v2 withdraw collateral",
     "description": "Collateral withdrawals for the Blend v2 Fixed pool. Two amounts live in the data vec.",
     "match": {
@@ -105,10 +119,18 @@
       "trailingTopics": "forbidden"
     },
     "parameters": {
-      "asset": { "from": "topic", "index": 1, "type": "address", "doc": "Collateral asset token address" },
+      "asset": {
+        "from": "topic",
+        "index": 1,
+        "type": "address",
+        "doc": "Collateral asset token address"
+      },
       "account": { "from": "topic", "index": 2, "type": "address", "doc": "Account address" }
     },
-    "scope": { "kind": "contract", "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"] },
+    "scope": {
+      "kind": "contract",
+      "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"]
+    },
     "provenance": {
       "submittedBy": "@determined-001",
       "submittedAt": "2026-12-17T00:00:00Z",
@@ -120,9 +142,9 @@
     }
   },
   {
-    "id": "blend-v2-repay",
+    "id": "loan.repay",
     "version": "1.0.0",
-    "name": "blend-v2-repay",
+    "name": "loan.repay",
     "title": "Blend v2 repay",
     "description": "Repay of borrowed amount for the Blend v2 Fixed pool. Two amounts live in the data vec.",
     "match": {
@@ -138,7 +160,10 @@
       "asset": { "from": "topic", "index": 1, "type": "address", "doc": "Asset token address" },
       "account": { "from": "topic", "index": 2, "type": "address", "doc": "Account address" }
     },
-    "scope": { "kind": "contract", "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"] },
+    "scope": {
+      "kind": "contract",
+      "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"]
+    },
     "provenance": {
       "submittedBy": "@determined-001",
       "submittedAt": "2026-12-17T00:00:00Z",
@@ -150,9 +175,9 @@
     }
   },
   {
-    "id": "blend-v2-borrow",
+    "id": "loan.borrow",
     "version": "1.0.0",
-    "name": "blend-v2-borrow",
+    "name": "loan.borrow",
     "title": "Blend v2 borrow",
     "description": "Borrow events for the Blend v2 Fixed pool. No real borrow event captured in 7-day scan; included for completeness with placeholder provenance. Two amounts live in the data vec.",
     "match": {
@@ -168,7 +193,10 @@
       "asset": { "from": "topic", "index": 1, "type": "address", "doc": "Asset token address" },
       "account": { "from": "topic", "index": 2, "type": "address", "doc": "Account address" }
     },
-    "scope": { "kind": "contract", "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"] },
+    "scope": {
+      "kind": "contract",
+      "contractIds": ["CAJJZSGMMM3PD7N33TAPHGBUGTB43OC73HVIK2L2G6BNGGGYOSSYBXBD"]
+    },
     "provenance": {
       "submittedBy": "@determined-001",
       "submittedAt": "2026-12-17T00:00:00Z",
