@@ -374,6 +374,28 @@ describe("PostgresDeadLetterStore", () => {
     expect(queries[0]?.values).toEqual(["https://example.com/webhooks", 25, 0]);
   });
 
+  it("clamps limit above 1000 down to 1000", async () => {
+    const queries: QueryCall[] = [];
+    const store = new PostgresDeadLetterStore(mockPg(queries, { rows: [] }));
+
+    await store.list({ url: "https://example.com/webhooks", limit: 5000 });
+
+    expect(queries[0]?.values).toEqual(["https://example.com/webhooks", 1000, 0]);
+  });
+
+  it("markReplayed without a timestamp uses the current time", async () => {
+    const queries: QueryCall[] = [];
+    const store = new PostgresDeadLetterStore(mockPg(queries, { rows: [] }));
+
+    const before = Date.now();
+    await store.markReplayed("42");
+
+    const sent = queries[0]?.values?.find((v) => v instanceof Date || /^\d{4}-/.test(String(v)));
+    const sentAt = new Date(sent as string | Date).getTime();
+    expect(sentAt).toBeGreaterThanOrEqual(before);
+    expect(sentAt).toBeLessThanOrEqual(Date.now());
+  });
+
   it("quotes schema-qualified table name", async () => {
     const queries: QueryCall[] = [];
     const pg = mockPg(queries, {
