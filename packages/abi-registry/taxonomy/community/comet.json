@@ -1,0 +1,68 @@
+[
+  {
+    "id": "comet-pool-swap",
+    "version": "1.0.0",
+    "name": "swap.executed",
+    "title": "Comet pool swap",
+    "description": "Swap event emitted by the Comet BLND:USDC weighted liquidity pool backing the Blend backstop on Stellar mainnet. Carries all five shared swap parameters in its map payload.",
+    "match": {
+      "topics": [
+        {
+          "kind": "symbol",
+          "symbol": "POOL"
+        },
+        {
+          "kind": "symbol",
+          "symbol": "swap"
+        }
+      ],
+      "dataShape": "map"
+    },
+    "parameters": {
+      "account": {
+        "from": "data",
+        "path": "caller",
+        "type": "address",
+        "doc": "Account that initiated the swap."
+      },
+      "token_in": {
+        "from": "data",
+        "path": "token_in",
+        "type": "address",
+        "doc": "Input token contract address."
+      },
+      "token_out": {
+        "from": "data",
+        "path": "token_out",
+        "type": "address",
+        "doc": "Output token contract address."
+      },
+      "amount_in": {
+        "from": "data",
+        "path": "token_amount_in",
+        "type": "i128",
+        "doc": "Input token amount in smallest units."
+      },
+      "amount_out": {
+        "from": "data",
+        "path": "token_amount_out",
+        "type": "i128",
+        "doc": "Output token amount in smallest units."
+      }
+    },
+    "scope": {
+      "kind": "contract",
+      "contractIds": ["CAS3FL6TLZKDGGSISDBWGGPXT3NRR4DYTZD7YOD3HMYO6LTJUVGRVEAM"]
+    },
+    "provenance": {
+      "submittedBy": "@Segele",
+      "submittedAt": "2026-12-23T00:00:00Z",
+      "sources": [
+        "https://github.com/CometDEX/comet-contracts-v1/blob/b3a2d827ed6c158341f8e67ea91eb3b0395d3871/contracts/src/c_pool/call_logic/pool.rs#L192",
+        "https://github.com/CometDEX/comet-contracts-v1/blob/b3a2d827ed6c158341f8e67ea91eb3b0395d3871/contracts/src/c_pool/call_logic/pool.rs#L292",
+        "https://stellar.expert/explorer/public/tx/02821840ddb22c5b6b1ed238a96305f1ba89a822d7531aaf80affa219cfd2c58",
+        "https://stellar.expert/explorer/public/tx/a8d8c50bd0ca7ff699fc3af9b16663dc8f1c97cc25483ca1c262b7124e9e5795"
+      ]
+    }
+  }
+]

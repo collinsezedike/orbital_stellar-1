@@ -33,7 +33,7 @@
     "test:types": "tsc --noEmit -p tsconfig.typetest.json",
     "generate:horizon-types": "node ../../scripts/generate-horizon-types.mjs",
     "test:coverage": "vitest run --coverage",
-    "test:integration": "INTEGRATION_TESTS=true vitest run test/integration",
+    "test:integration": "INTEGRATION_TESTS=true vitest run test/integration --no-file-parallelism",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "bench": "tsx bench/index.ts",
     "bench:update": "tsx bench/index.ts --update",

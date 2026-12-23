@@ -1,17 +1,11 @@
+import { appendFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { describe, it, expect, afterEach } from "vitest";
-import {
-  Contract,
-  Keypair,
-  TransactionBuilder,
-  BASE_FEE,
-  Networks,
-  nativeToScVal,
-  rpc as SorobanRpc,
-} from "@stellar/stellar-sdk";
+import { Contract, Keypair, nativeToScVal, rpc as SorobanRpc } from "@stellar/stellar-sdk";
 import { createDefaultAbiRegistryClient } from "@orbital-stellar/abi-registry";
 import { EventEngine } from "../../src/EventEngine.js";
 import type { ContractEmittedEvent } from "../../src/index.js";
+import { submitContractCall } from "./fixtures/submitContractCall.js";
 
 const shouldRun = process.env.INTEGRATION_TESTS === "true";
 
@@ -29,6 +23,22 @@ const CONTRACT_FN = process.env.SOROBAN_CONTRACT_FN ?? "ping";
 const hasConfig = Boolean(
   REGISTRY_CONTRACT_ID && REGISTRY_PUBLISHER_SECRET && CONTRACT_ID && INVOKER_SECRET,
 );
+
+// Testnet storage rent can make `publish` cost more than a transaction fee can
+// hold (uint32 stroops, about 429 XLM): the registry extends each new entry by
+// 180 days, and testnet rent climbs steeply while its state is over the network's
+// target size. Nothing in this repo can fix that, so the live loop is skipped
+// for that error alone and runs again once fees drop.
+const FEE_OVER_LIMIT = "exceeds the maximum uint32 value";
+
+function reportSkippedPublish(reason: string): void {
+  const note = `Registry publish loop SKIPPED: testnet publish fee is over the transaction limit, so nobody can publish to the testnet registry right now. ${reason}`;
+  console.warn(note);
+  // Shown on the run's summary page, so a green run does not hide the skip.
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    appendFileSync(process.env.GITHUB_STEP_SUMMARY, `> [!WARNING]\n> ${note}\n`);
+  }
+}
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -55,7 +65,6 @@ async function publishDemoEmitterSpec(opts: {
   const { rpcUrl, registryContractId, publisherSecret, contractId, version } = opts;
   const server = new SorobanRpc.Server(rpcUrl);
   const publisher = Keypair.fromSecret(publisherSecret);
-  const source = await server.getAccount(publisher.publicKey());
   const contract = new Contract(registryContractId);
 
   const spec = {
@@ -88,42 +97,17 @@ async function publishDemoEmitterSpec(opts: {
   const specHash = createHash("sha256").update(blob).digest();
   const pointer = `data:application/json;base64,${Buffer.from(blob).toString("base64")}`;
 
-  const tx = new TransactionBuilder(source, {
-    fee: BASE_FEE,
-    networkPassphrase: Networks.TESTNET,
-  })
-    .addOperation(
-      contract.call(
-        "publish",
-        nativeToScVal(publisher.publicKey(), { type: "address" }),
-        nativeToScVal(contractId, { type: "address" }),
-        nativeToScVal(version, { type: "string" }),
-        nativeToScVal(Buffer.from(specHash), { type: "bytes" }),
-        nativeToScVal(pointer, { type: "string" }),
-      ),
-    )
-    .setTimeout(60)
-    .build();
+  const operation = contract.call(
+    "publish",
+    nativeToScVal(publisher.publicKey(), { type: "address" }),
+    nativeToScVal(contractId, { type: "address" }),
+    nativeToScVal(version, { type: "string" }),
+    nativeToScVal(Buffer.from(specHash), { type: "bytes" }),
+    nativeToScVal(pointer, { type: "string" }),
+  );
 
   try {
-    const prepared = await server.prepareTransaction(tx);
-    prepared.sign(publisher);
-    const sent = await server.sendTransaction(prepared);
-    if (sent.status === "ERROR") {
-      throw new Error(`sendTransaction failed: ${JSON.stringify(sent.errorResult)}`);
-    }
-
-    for (let i = 0; i < 30; i++) {
-      const result = await server.getTransaction(sent.hash);
-      if (result.status !== SorobanRpc.Api.GetTransactionStatus.NOT_FOUND) {
-        if (result.status !== SorobanRpc.Api.GetTransactionStatus.SUCCESS) {
-          throw new Error(`publish transaction failed with status ${result.status}`);
-        }
-        return;
-      }
-      await sleep(1000);
-    }
-    throw new Error("publish transaction not confirmed within 30s");
+    await submitContractCall(server, publisher, operation);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     throw new Error(
@@ -141,36 +125,7 @@ async function invokeContract(opts: {
   const { rpcUrl, contractId, invokerSecret, contractFn } = opts;
   const server = new SorobanRpc.Server(rpcUrl);
   const keypair = Keypair.fromSecret(invokerSecret);
-  const source = await server.getAccount(keypair.publicKey());
-  const contract = new Contract(contractId);
-
-  const tx = new TransactionBuilder(source, {
-    fee: BASE_FEE,
-    networkPassphrase: Networks.TESTNET,
-  })
-    .addOperation(contract.call(contractFn))
-    .setTimeout(60)
-    .build();
-
-  const prepared = await server.prepareTransaction(tx);
-  prepared.sign(keypair);
-
-  const sent = await server.sendTransaction(prepared);
-  if (sent.status === "ERROR") {
-    throw new Error(`sendTransaction failed: ${JSON.stringify(sent.errorResult)}`);
-  }
-
-  for (let i = 0; i < 30; i++) {
-    const result = await server.getTransaction(sent.hash);
-    if (result.status !== SorobanRpc.Api.GetTransactionStatus.NOT_FOUND) {
-      if (result.status !== SorobanRpc.Api.GetTransactionStatus.SUCCESS) {
-        throw new Error(`transaction failed with status ${result.status}`);
-      }
-      return { txHash: sent.hash, ledger: result.ledger };
-    }
-    await sleep(1000);
-  }
-  throw new Error("transaction not confirmed within 30s");
+  return submitContractCall(server, keypair, new Contract(contractId).call(contractFn));
 }
 
 describe.runIf(shouldRun)("ABI registry integration loop", () => {
@@ -183,17 +138,24 @@ describe.runIf(shouldRun)("ABI registry integration loop", () => {
 
   it.runIf(hasConfig)(
     "publishes a spec, subscribes to the contract, and receives decodedData from the live on-chain registry",
-    async () => {
+    async (ctx) => {
       const registry = createDefaultAbiRegistryClient();
       registry.clearCache?.();
 
-      await publishDemoEmitterSpec({
-        rpcUrl: RPC_URL,
-        registryContractId: REGISTRY_CONTRACT_ID,
-        publisherSecret: REGISTRY_PUBLISHER_SECRET,
-        contractId: CONTRACT_ID,
-        version: `it-${Date.now()}`,
-      });
+      try {
+        await publishDemoEmitterSpec({
+          rpcUrl: RPC_URL,
+          registryContractId: REGISTRY_CONTRACT_ID,
+          publisherSecret: REGISTRY_PUBLISHER_SECRET,
+          contractId: CONTRACT_ID,
+          version: `it-${Date.now()}`,
+        });
+      } catch (error) {
+        const message = error instanceof Error ? error.message : String(error);
+        if (!message.includes(FEE_OVER_LIMIT)) throw error;
+        reportSkippedPublish(message.match(/Got \d+/)?.[0] ?? "");
+        ctx.skip();
+      }
 
       const spec = await waitFor(async () => {
         const resolved = await registry.getSpec(CONTRACT_ID);

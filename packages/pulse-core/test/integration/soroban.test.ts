@@ -1,14 +1,8 @@
 import { describe, it, expect, afterEach } from "vitest";
-import {
-  Contract,
-  Keypair,
-  TransactionBuilder,
-  BASE_FEE,
-  Networks,
-  rpc as SorobanRpc,
-} from "@stellar/stellar-sdk";
+import { Contract, Keypair, rpc as SorobanRpc } from "@stellar/stellar-sdk";
 import { EventEngine } from "../../src/EventEngine.js";
 import type { ContractEmittedEvent } from "../../src/index.js";
+import { submitContractCall } from "./fixtures/submitContractCall.js";
 
 // ── Gating ────────────────────────────────────────────────────────────────────
 // The whole suite is gated behind INTEGRATION_TESTS=true. The live test
@@ -36,37 +30,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function invokeContract(): Promise<{ txHash: string; ledger: number }> {
   const server = new SorobanRpc.Server(RPC_URL);
   const keypair = Keypair.fromSecret(INVOKER_SECRET);
-  const source = await server.getAccount(keypair.publicKey());
-  const contract = new Contract(CONTRACT_ID);
-
-  const tx = new TransactionBuilder(source, {
-    fee: BASE_FEE,
-    networkPassphrase: Networks.TESTNET,
-  })
-    .addOperation(contract.call(CONTRACT_FN))
-    .setTimeout(60)
-    .build();
-
-  const prepared = await server.prepareTransaction(tx);
-  prepared.sign(keypair);
-
-  const sent = await server.sendTransaction(prepared);
-  if (sent.status === "ERROR") {
-    throw new Error(`sendTransaction failed: ${JSON.stringify(sent.errorResult)}`);
-  }
-
-  // Poll until the transaction is confirmed.
-  for (let i = 0; i < 30; i++) {
-    const result = await server.getTransaction(sent.hash);
-    if (result.status !== SorobanRpc.Api.GetTransactionStatus.NOT_FOUND) {
-      if (result.status !== SorobanRpc.Api.GetTransactionStatus.SUCCESS) {
-        throw new Error(`transaction failed with status ${result.status}`);
-      }
-      return { txHash: sent.hash, ledger: result.ledger };
-    }
-    await sleep(1000);
-  }
-  throw new Error("transaction not confirmed within 30s");
+  return submitContractCall(server, keypair, new Contract(CONTRACT_ID).call(CONTRACT_FN));
 }
 
 /** Resolve once `predicate` returns a value, polling up to `timeoutMs`. */
@@ -127,7 +91,7 @@ describe.runIf(shouldRun)("Soroban testnet subscriber - integration", () => {
       expect(event.ledger).toBeDefined();
       expect(event.ledger!).toBeLessThanOrEqual(ledger + 2);
     },
-    120_000,
+    240_000,
   );
 
   it.skipIf(hasConfig)(

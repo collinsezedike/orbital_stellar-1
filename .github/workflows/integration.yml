@@ -7,12 +7,21 @@ on:
   workflow_dispatch:
     # Allow manual triggering for debugging
 
+# A manual run must not race the nightly one for the same accounts.
+concurrency:
+  group: integration-tests
+  cancel-in-progress: false
+
 jobs:
   integration:
     name: Horizon Integration Tests
     runs-on: ubuntu-latest
 
     strategy:
+      # Both versions sign with the same testnet accounts, so run them one at a
+      # time, and let each one report even if the other fails.
+      max-parallel: 1
+      fail-fast: false
       matrix:
         node-version: [20, 22]
 
@@ -27,6 +36,15 @@ jobs:
           - 5432:5432
         options: >-
           --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -81,7 +99,7 @@ jobs:
           BACKFILL_OUT_OF_RETENTION_START_LEDGER: ${{ secrets.BACKFILL_OUT_OF_RETENTION_START_LEDGER }}
           BACKFILL_OUT_OF_RETENTION_END_LEDGER: ${{ secrets.BACKFILL_OUT_OF_RETENTION_END_LEDGER }}
         run: pnpm test:integration
-        timeout-minutes: 10
+        timeout-minutes: 15
 
       - name: Report integration test status
         if: always()

@@ -1,3 +1,4 @@
+import { communitySpecUrl, communitySpecVerdictUrl, getCommunitySpec } from "@/lib/communitySpecs";
 import {
   getOnChainContractDetail,
   getVerdictStore,
@@ -19,7 +20,11 @@ function StatusBadge({ status }: { status: string }) {
     unverifiable: { bg: "#2a2a00", border: "#4a4a00", text: "#facc15" },
   };
 
-  const c = colors[status] ?? { bg: "var(--surface2)", border: "var(--border)", text: "var(--muted)" };
+  const c = colors[status] ?? {
+    bg: "var(--surface2)",
+    border: "var(--border)",
+    text: "var(--muted)",
+  };
 
   return (
     <span
@@ -51,6 +56,8 @@ export default async function ContractDetailPage({
   if (!detail.found) {
     // "Not registered" and "could not read the chain" are different facts -
     // conflating them is exactly the misreporting #913 calls out.
+    const communitySpec = detail.reason === "not_registered" ? getCommunitySpec(contractId) : null;
+
     return (
       <section style={{ padding: "120px 32px" }}>
         <div style={{ maxWidth: "var(--max-width)", margin: "0 auto" }}>
@@ -66,15 +73,74 @@ export default async function ContractDetailPage({
           >
             {detail.reason === "not_registered" ? "Contract Not Found" : "Registry Unavailable"}
           </h1>
-          <p style={{ fontFamily: "var(--font-sans)", fontSize: "15px", color: "var(--muted2)" }}>
-            {detail.reason === "not_registered" ? (
-              <>
-                No spec registered on chain for <code>{contractId}</code>.
-              </>
+          {detail.reason === "not_registered" ? (
+            communitySpec ? (
+              <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+                <p
+                  style={{
+                    fontFamily: "var(--font-sans)",
+                    fontSize: "15px",
+                    color: "var(--muted2)",
+                    lineHeight: 1.6,
+                    margin: 0,
+                  }}
+                >
+                  Contract <code>{contractId}</code> is not on Orbital&apos;s testnet registry yet,
+                  but has a verified community schema for{" "}
+                  <strong style={{ color: "#fff" }}>{communitySpec.name}</strong> on{" "}
+                  <strong style={{ color: "#fff" }}>{communitySpec.network}</strong>.
+                </p>
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "12px",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "13px",
+                  }}
+                >
+                  <a
+                    href={communitySpecUrl(contractId)}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      padding: "8px 14px",
+                      background: "var(--surface)",
+                      border: "1px solid var(--border)",
+                      color: "#fff",
+                      textDecoration: "underline",
+                    }}
+                  >
+                    View schema (.json)
+                  </a>
+                  <a
+                    href={communitySpecVerdictUrl(contractId)}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      padding: "8px 14px",
+                      background: "var(--surface)",
+                      border: "1px solid var(--border)",
+                      color: "#4ade80",
+                      textDecoration: "underline",
+                    }}
+                  >
+                    View verification verdict (.verdict.json)
+                  </a>
+                </div>
+              </div>
             ) : (
-              <>Could not read the registry contract: {detail.error}</>
-            )}
-          </p>
+              <p
+                style={{ fontFamily: "var(--font-sans)", fontSize: "15px", color: "var(--muted2)" }}
+              >
+                No spec registered on Orbital&apos;s testnet registry for <code>{contractId}</code>.
+              </p>
+            )
+          ) : (
+            <p style={{ fontFamily: "var(--font-sans)", fontSize: "15px", color: "var(--muted2)" }}>
+              Could not read the registry contract: {detail.error}
+            </p>
+          )}
         </div>
       </section>
     );
@@ -129,7 +195,8 @@ export default async function ContractDetailPage({
           >
             <strong>ⓘ UNVERIFIABLE</strong>
             <br />
-            {latestVerdict?.reason ?? "This contract has no embedded spec (pre-SEP-48 or non-WASM)."}
+            {latestVerdict?.reason ??
+              "This contract has no embedded spec (pre-SEP-48 or non-WASM)."}
             <br />
             Displayed as attested-only — not verified.
           </div>
@@ -204,7 +271,9 @@ export default async function ContractDetailPage({
               <dd style={{ color: "#fff", margin: 0 }}>{spec.network ?? "unknown"}</dd>
               {currentRecord && (
                 <>
-                  <dt style={{ color: "var(--muted)", fontSize: "11px", marginTop: "8px" }}>Publisher</dt>
+                  <dt style={{ color: "var(--muted)", fontSize: "11px", marginTop: "8px" }}>
+                    Publisher
+                  </dt>
                   <dd style={{ color: "#fff", margin: 0, wordBreak: "break-all" }}>
                     <a
                       href={stellarExpertAccountUrl(currentRecord.publisher)}
@@ -215,7 +284,9 @@ export default async function ContractDetailPage({
                       {currentRecord.publisher}
                     </a>
                   </dd>
-                  <dt style={{ color: "var(--muted)", fontSize: "11px", marginTop: "8px" }}>Spec Hash</dt>
+                  <dt style={{ color: "var(--muted)", fontSize: "11px", marginTop: "8px" }}>
+                    Spec Hash
+                  </dt>
                   <dd style={{ color: "#fff", margin: 0, wordBreak: "break-all" }}>
                     <a
                       href={currentRecord.pointer}
@@ -230,7 +301,9 @@ export default async function ContractDetailPage({
               )}
               {label && (
                 <>
-                  <dt style={{ color: "var(--muted)", fontSize: "11px", marginTop: "8px" }}>Labels</dt>
+                  <dt style={{ color: "var(--muted)", fontSize: "11px", marginTop: "8px" }}>
+                    Labels
+                  </dt>
                   <dd style={{ color: "#fff", margin: 0 }}>
                     {label.category}
                     {label.tags.length > 0 ? ` · ${label.tags.join(", ")}` : ""}
@@ -437,7 +510,11 @@ export default async function ContractDetailPage({
                   href={record.pointer}
                   target="_blank"
                   rel="noreferrer"
-                  style={{ color: "var(--muted2)", textDecoration: "underline", wordBreak: "break-all" }}
+                  style={{
+                    color: "var(--muted2)",
+                    textDecoration: "underline",
+                    wordBreak: "break-all",
+                  }}
                   title={record.specHash}
                 >
                   {record.specHash.slice(0, 16)}…
@@ -543,8 +620,16 @@ export default async function ContractDetailPage({
                   >
                     {fn.name}
                   </p>
-                  <p style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--muted)" }}>
-                    Params: {fn.params.map((p) => `${p.name}: ${JSON.stringify(p.type)}`).join(", ") || "none"}
+                  <p
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "11px",
+                      color: "var(--muted)",
+                    }}
+                  >
+                    Params:{" "}
+                    {fn.params.map((p) => `${p.name}: ${JSON.stringify(p.type)}`).join(", ") ||
+                      "none"}
                     <br />
                     Returns: {JSON.stringify(fn.returns)}
                   </p>
@@ -597,10 +682,20 @@ export default async function ContractDetailPage({
                   >
                     {ev.name}
                   </p>
-                  <p style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--muted)" }}>
-                    Topics: {ev.topics.map((t) => `${t.name}: ${JSON.stringify(t.type)}`).join(", ") || "none"}
+                  <p
+                    style={{
+                      fontFamily: "var(--font-mono)",
+                      fontSize: "11px",
+                      color: "var(--muted)",
+                    }}
+                  >
+                    Topics:{" "}
+                    {ev.topics.map((t) => `${t.name}: ${JSON.stringify(t.type)}`).join(", ") ||
+                      "none"}
                     <br />
-                    Data: {ev.data.map((d) => `${d.name}: ${JSON.stringify(d.type)}`).join(", ") || "none"}
+                    Data:{" "}
+                    {ev.data.map((d) => `${d.name}: ${JSON.stringify(d.type)}`).join(", ") ||
+                      "none"}
                   </p>
                 </div>
               ))}
